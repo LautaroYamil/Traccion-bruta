@@ -1,0 +1,223 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo.png";
+import { eventConfig } from "../config/event.ts";
+
+const links = [
+  { href: "#evento", label: "Evento" },
+  { href: "#experiencia", label: "Experiencia" },
+  { href: "#ubicacion", label: "Ubicación" },
+  { href: "#faq", label: "FAQ" },
+];
+---
+
+<header class="nav" data-nav>
+  <div class="nav-bar container">
+    <a href="#top" class="nav-mark" aria-label={`${eventConfig.brand.name} — inicio`}>
+      <Image src={logo} alt="" widths={[200, 300]} sizes="200px" format="webp" quality={85} class="nav-logo" />
+    </a>
+
+    <nav class="nav-links" aria-label="Secciones del sitio">
+      {links.map((l) => (
+        <a href={l.href}>{l.label}</a>
+      ))}
+    </nav>
+
+    <a href="#inscripcion" class="btn nav-cta">Inscribirme</a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-overlay" data-nav-toggle>
+      <span class="visually-hidden">Abrir menú</span>
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div id="nav-overlay" class="nav-overlay" data-nav-overlay>
+    <nav class="nav-overlay-links" aria-label="Menú">
+      {links.map((l) => (
+        <a href={l.href} data-nav-link>{l.label}</a>
+      ))}
+      <a href="#inscripcion" class="nav-overlay-cta" data-nav-link>Inscribirme</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector("[data-nav]");
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const overlay = document.querySelector("[data-nav-overlay]");
+  const links = document.querySelectorAll("[data-nav-link]");
+
+  const setOpen = (open: boolean) => {
+    toggle?.setAttribute("aria-expanded", String(open));
+    overlay?.classList.toggle("is-open", open);
+    document.body.style.overflow = open ? "hidden" : "";
+  };
+
+  toggle?.addEventListener("click", () => {
+    const isOpen = toggle.getAttribute("aria-expanded") === "true";
+    setOpen(!isOpen);
+  });
+
+  links.forEach((link) => link.addEventListener("click", () => setOpen(false)));
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav?.classList.toggle("is-scrolled", y > 40);
+  };
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 60;
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+
+  .nav.is-scrolled {
+    background: rgba(14, 13, 12, 0.88);
+    backdrop-filter: blur(6px);
+    border-bottom-color: var(--color-border);
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.9rem;
+    gap: 1rem;
+  }
+
+  .nav-mark {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-logo {
+    height: 2.85rem;
+    width: auto;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-cta {
+    display: none;
+    font-size: 0.8rem;
+    padding: 0.6em 1.1em;
+    min-height: 2.4rem;
+  }
+
+  .nav-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    display: block;
+    width: 1.15rem;
+    height: 2px;
+    background: currentColor;
+    position: relative;
+  }
+
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+  }
+
+  .nav-toggle-bars::before {
+    top: -6px;
+  }
+
+  .nav-toggle-bars::after {
+    top: 6px;
+  }
+
+  .nav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: var(--color-carbon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+
+  .nav-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .nav-overlay-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .nav-overlay-links a {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 1.7rem;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .nav-overlay-cta {
+    margin-top: 0.6rem;
+    color: var(--color-accent) !important;
+  }
+
+  @media (min-width: 64rem) {
+    .nav-bar {
+      padding-block: 1.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.75rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--color-text-muted);
+      transition: color 0.2s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--color-bone);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+    }
+
+    .nav-toggle {
+      display: none;
+    }
+  }
+</style>

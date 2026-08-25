@@ -1,0 +1,84 @@
+---
+import "@fontsource/archivo-black";
+import "@fontsource-variable/work-sans";
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import StickyMobileCta from "../components/StickyMobileCta.astro";
+import { eventConfig } from "../config/event.ts";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = eventConfig.seo.title, description = eventConfig.seo.description } = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, eventConfig.seo.siteUrl);
+const ogImageURL = new URL(eventConfig.seo.ogImage, eventConfig.seo.siteUrl);
+
+const eventJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: `${eventConfig.brand.name} — ${eventConfig.brand.tagline}`,
+  description: eventConfig.seo.description,
+  startDate: eventConfig.date.startISO,
+  endDate: eventConfig.date.endISO,
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: {
+    "@type": "Place",
+    name: eventConfig.location.venueName ?? eventConfig.location.town,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: eventConfig.location.town,
+      addressRegion: eventConfig.location.province,
+      addressCountry: "AR",
+    },
+  },
+  image: [ogImageURL.toString()],
+  organizer: {
+    "@type": "Organization",
+    name: eventConfig.brand.name,
+  },
+};
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0e0d0c" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content={eventConfig.brand.name} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />
+  </head>
+  <body>
+    <Nav />
+    <slot />
+    <Footer />
+    <StickyMobileCta />
+  </body>
+</html>

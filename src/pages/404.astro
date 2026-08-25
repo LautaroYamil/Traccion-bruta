@@ -1,0 +1,34 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Página no encontrada — Tracción Bruta">
+  <main class="not-found">
+    <div class="container">
+      <p class="eyebrow">Error 404</p>
+      <h1>Te desviaste del circuito</h1>
+      <p>Esta página no existe. Volvé al inicio y seguí las huellas.</p>
+      <a href="/" class="btn">Volver al inicio</a>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .not-found {
+    min-height: 70svh;
+    display: flex;
+    align-items: center;
+    padding-top: 6rem;
+  }
+
+  .not-found h1 {
+    font-size: var(--fs-h1);
+    margin-block: 1rem;
+  }
+
+  .not-found p {
+    color: var(--color-text-muted);
+    max-width: 30rem;
+    margin-bottom: 1.75rem;
+  }
+</style>

@@ -1,0 +1,550 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const isMock = !eventConfig.appsScript.endpointUrl;
+---
+
+<section id="inscripcion" class="registration">
+  <div class="container registration-inner">
+    <div class="registration-intro">
+      <p class="eyebrow">Inscripción</p>
+      <h2>Sumate a Tracción Bruta</h2>
+      <p class="registration-copy">
+        Completá tus datos, confirmamos tu lugar y te contactamos por WhatsApp para cerrar los detalles.
+      </p>
+      {isMock && (
+        <p class="registration-mock-note">
+          <span class="demo-tag">Modo demo</span>
+          Este formulario todavía no está conectado a Google Sheets ni a WhatsApp. Al enviarlo vas a ver
+          una simulación del flujo completo.
+        </p>
+      )}
+    </div>
+
+    <form class="registration-form" data-form novalidate>
+      <div class="form-progress" aria-hidden="true">
+        <span class="form-progress-step is-active" data-progress="1"></span>
+        <span class="form-progress-step" data-progress="2"></span>
+      </div>
+
+      <!-- Honeypot anti-spam: campo oculto para personas, visible para bots -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="website">No completar este campo</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <fieldset class="form-step is-active" data-step="1">
+        <legend>Tus datos</legend>
+
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" name="nombre" autocomplete="given-name" required />
+          <p class="field-error" data-error-for="nombre" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="apellido">Apellido</label>
+          <input type="text" id="apellido" name="apellido" autocomplete="family-name" required />
+          <p class="field-error" data-error-for="apellido" aria-live="polite"></p>
+        </div>
+
+        {eventConfig.form.collectDni && (
+          <div class="field">
+            <label for="dni">DNI</label>
+            <input type="text" id="dni" name="dni" inputmode="numeric" autocomplete="off" required />
+            <p class="field-error" data-error-for="dni" aria-live="polite"></p>
+          </div>
+        )}
+
+        <div class="field">
+          <label for="whatsapp">WhatsApp</label>
+          <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" placeholder="+54 9 ..." required />
+          <p class="field-error" data-error-for="whatsapp" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="localidad">Localidad</label>
+          <input type="text" id="localidad" name="localidad" autocomplete="address-level2" required />
+          <p class="field-error" data-error-for="localidad" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="acompanantes">Acompañantes</label>
+          <input type="number" id="acompanantes" name="acompanantes" min="0" step="1" value="0" />
+        </div>
+
+        <button type="button" class="btn btn-block" data-next>Siguiente — tu vehículo</button>
+      </fieldset>
+
+      <fieldset class="form-step" data-step="2">
+        <legend>Tu vehículo</legend>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="vehiculoMarca">Marca</label>
+            <input type="text" id="vehiculoMarca" name="vehiculoMarca" required />
+            <p class="field-error" data-error-for="vehiculoMarca" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="vehiculoModelo">Modelo</label>
+            <input type="text" id="vehiculoModelo" name="vehiculoModelo" required />
+            <p class="field-error" data-error-for="vehiculoModelo" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="patente">Patente <span class="field-optional">(opcional)</span></label>
+          <input type="text" id="patente" name="patente" autocomplete="off" />
+        </div>
+
+        <div class="field field-checkbox">
+          <input type="checkbox" id="consentimiento" name="consentimiento" required />
+          <label for="consentimiento">
+            Acepto que mis datos se usen para gestionar mi inscripción a {eventConfig.brand.name}.
+          </label>
+          <p class="field-error" data-error-for="consentimiento" aria-live="polite"></p>
+        </div>
+
+        <div class="form-step-actions">
+          <button type="button" class="btn btn-secondary" data-back>Atrás</button>
+          <button type="submit" class="btn" data-submit>
+            <span data-submit-label>Confirmar inscripción</span>
+          </button>
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="registration-result" data-result hidden>
+      <div class="registration-result-inner" data-result-success hidden>
+        <p class="eyebrow">Inscripción registrada</p>
+        <h3 data-result-id></h3>
+        {isMock && <p class="demo-tag">Modo demo</p>}
+        <p data-result-copy></p>
+        <div class="registration-whatsapp-preview" data-whatsapp-preview hidden>
+          <p class="registration-whatsapp-label">Mensaje que se enviaría por WhatsApp</p>
+          <pre data-whatsapp-message></pre>
+        </div>
+        <a class="btn" data-whatsapp-link target="_blank" rel="noopener noreferrer" hidden>Abrir WhatsApp</a>
+        <button type="button" class="btn btn-secondary" data-reset>Cargar otra inscripción</button>
+      </div>
+
+      <div class="registration-result-inner" data-result-error hidden>
+        <p class="eyebrow">No pudimos registrar tu inscripción</p>
+        <p>
+          Hubo un problema al guardar tus datos. No se abrió WhatsApp porque todavía no confirmamos el
+          registro. Probá de nuevo en unos segundos.
+        </p>
+        <button type="button" class="btn" data-retry>Reintentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{
+  endpointUrl: eventConfig.appsScript.endpointUrl,
+  whatsappNumber: eventConfig.whatsapp.number,
+}}>
+  const form = document.querySelector("[data-form]");
+  const result = document.querySelector("[data-result]");
+  const resultSuccess = document.querySelector("[data-result-success]");
+  const resultError = document.querySelector("[data-result-error]");
+  const steps = Array.from(document.querySelectorAll("[data-step]"));
+  const progress = Array.from(document.querySelectorAll("[data-progress]"));
+  const nextBtn = document.querySelector("[data-next]");
+  const backBtn = document.querySelector("[data-back]");
+  const submitBtn = document.querySelector("[data-submit]");
+  const submitLabel = document.querySelector("[data-submit-label]");
+
+  let submitting = false;
+
+  function showStep(index) {
+    steps.forEach((step, i) => step.classList.toggle("is-active", i === index));
+    progress.forEach((p, i) => p.classList.toggle("is-active", i <= index));
+  }
+
+  function setError(name, message) {
+    const el = document.querySelector(`[data-error-for="${name}"]`);
+    const input = form.elements.namedItem(name);
+    if (el) el.textContent = message ?? "";
+    if (input && "setAttribute" in input) {
+      input.setAttribute("aria-invalid", message ? "true" : "false");
+    }
+  }
+
+  function validateStep1() {
+    let ok = true;
+    const required = ["nombre", "apellido", "whatsapp", "localidad"];
+    if (form.elements.namedItem("dni")) required.push("dni");
+    for (const name of required) {
+      const input = form.elements.namedItem(name);
+      const value = input && "value" in input ? input.value.trim() : "";
+      if (!value) {
+        setError(name, "Este campo es obligatorio.");
+        ok = false;
+      } else {
+        setError(name, "");
+      }
+    }
+    return ok;
+  }
+
+  function validateStep2() {
+    let ok = true;
+    for (const name of ["vehiculoMarca", "vehiculoModelo"]) {
+      const input = form.elements.namedItem(name);
+      const value = input && "value" in input ? input.value.trim() : "";
+      if (!value) {
+        setError(name, "Este campo es obligatorio.");
+        ok = false;
+      } else {
+        setError(name, "");
+      }
+    }
+    const consent = form.elements.namedItem("consentimiento");
+    if (consent && !consent.checked) {
+      setError("consentimiento", "Necesitamos tu aceptación para continuar.");
+      ok = false;
+    } else {
+      setError("consentimiento", "");
+    }
+    return ok;
+  }
+
+  nextBtn?.addEventListener("click", () => {
+    if (validateStep1()) showStep(1);
+  });
+
+  backBtn?.addEventListener("click", () => showStep(0));
+
+  function generateDemoId() {
+    const n = Math.floor(Math.random() * 900) + 100;
+    return `TB-DEMO-${n}`;
+  }
+
+  function buildWhatsappMessage(id, data) {
+    return (
+      `Hola, quiero confirmar mi inscripción a Tracción Bruta.\n\n` +
+      `Inscripción: ${id}\n` +
+      `Nombre: ${data.nombre} ${data.apellido}\n` +
+      `Vehículo: ${data.vehiculoMarca} ${data.vehiculoModelo}`
+    );
+  }
+
+  function showSuccess(id, data, { mock }) {
+    result.hidden = false;
+    resultError.hidden = true;
+    resultSuccess.hidden = false;
+    result.querySelector("[data-result-id]").textContent = id;
+
+    const message = buildWhatsappMessage(id, data);
+    const copyEl = result.querySelector("[data-result-copy]");
+    const preview = result.querySelector("[data-whatsapp-preview]");
+    const messageEl = result.querySelector("[data-whatsapp-message]");
+    const link = result.querySelector("[data-whatsapp-link]");
+
+    if (mock || !whatsappNumber) {
+      copyEl.textContent =
+        "Tu inscripción de prueba quedó registrada. Cuando conectemos el número de WhatsApp real, acá se abriría el chat con este mensaje:";
+      preview.hidden = false;
+      messageEl.textContent = message;
+      link.hidden = true;
+    } else {
+      copyEl.textContent = "Tocá el botón para enviar el mensaje de confirmación por WhatsApp.";
+      preview.hidden = true;
+      link.hidden = false;
+      link.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    }
+
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showError() {
+    result.hidden = false;
+    resultSuccess.hidden = true;
+    resultError.hidden = false;
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    if (!validateStep1() || !validateStep2()) {
+      if (!validateStep1()) showStep(0);
+      return;
+    }
+
+    // Honeypot: si está completo, es un bot. No enviamos nada.
+    const honeypot = form.elements.namedItem("website");
+    if (honeypot && honeypot.value.trim() !== "") return;
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    submitting = true;
+    submitBtn.disabled = true;
+    nextBtn && (nextBtn.disabled = true);
+    submitLabel.textContent = "Enviando...";
+
+    try {
+      let id;
+      if (endpointUrl) {
+        const response = await fetch(endpointUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error("Respuesta no exitosa");
+        const payload = await response.json();
+        if (!payload?.ok) throw new Error("Registro no confirmado");
+        id = payload.id;
+        showSuccess(id, data, { mock: false });
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        id = generateDemoId();
+        showSuccess(id, data, { mock: true });
+      }
+      form.reset();
+      showStep(0);
+    } catch (err) {
+      showError();
+    } finally {
+      submitting = false;
+      submitBtn.disabled = false;
+      nextBtn && (nextBtn.disabled = false);
+      submitLabel.textContent = "Confirmar inscripción";
+    }
+  });
+
+  document.querySelector("[data-retry]")?.addEventListener("click", () => {
+    result.hidden = true;
+  });
+
+  document.querySelector("[data-reset]")?.addEventListener("click", () => {
+    result.hidden = true;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+</script>
+
+<style>
+  .registration {
+    padding-block: var(--space-section);
+  }
+
+  .registration-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .registration-intro h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .registration-copy {
+    margin-top: 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-body-lg);
+    max-width: 34rem;
+  }
+
+  .registration-mock-note {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--color-text-muted);
+    max-width: 34rem;
+  }
+
+  .registration-form {
+    max-width: 32rem;
+  }
+
+  .form-progress {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .form-progress-step {
+    height: 3px;
+    flex: 1;
+    background: var(--color-border);
+  }
+
+  .form-progress-step.is-active {
+    background: var(--color-accent);
+  }
+
+  .hp-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: none;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  fieldset.is-active {
+    display: flex;
+  }
+
+  legend {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    padding: 0;
+    margin-bottom: 0.25rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field-optional {
+    color: var(--color-steel-light);
+    font-weight: 400;
+    text-transform: none;
+  }
+
+  label {
+    font-size: var(--fs-small);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    background: var(--color-mud-deep);
+    border: 1px solid var(--color-border);
+    color: var(--color-bone);
+    padding: 0.85em 1em;
+    font-size: 1rem;
+    font-family: var(--font-body);
+    min-height: 3rem;
+  }
+
+  textarea {
+    min-height: 5rem;
+    resize: vertical;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input[aria-invalid="true"],
+  select[aria-invalid="true"] {
+    border-color: var(--color-rust);
+  }
+
+  .field-error {
+    min-height: 1.1em;
+    color: var(--color-rust);
+    font-size: var(--fs-small);
+    margin: 0;
+  }
+
+  .field-checkbox {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .field-checkbox input {
+    margin-top: 0.2rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+  }
+
+  .field-checkbox label {
+    flex: 1;
+    text-transform: none;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .field-checkbox .field-error {
+    flex-basis: 100%;
+  }
+
+  .form-step-actions {
+    display: flex;
+    gap: 0.9rem;
+    margin-top: 0.5rem;
+  }
+
+  .form-step-actions .btn {
+    flex: 1;
+  }
+
+  .registration-result {
+    max-width: 32rem;
+    margin-top: 2.5rem;
+    border: 1px solid var(--color-border);
+    padding: 1.75rem;
+    background: var(--color-bg-alt);
+  }
+
+  .registration-result-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .registration-result-inner h3 {
+    font-size: 1.6rem;
+    color: var(--color-accent);
+  }
+
+  .registration-whatsapp-preview {
+    width: 100%;
+    border: 1px dashed var(--color-border);
+    padding: 1rem;
+  }
+
+  .registration-whatsapp-label {
+    font-size: var(--fs-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-steel-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .registration-whatsapp-preview pre {
+    white-space: pre-wrap;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+</style>

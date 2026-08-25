@@ -1,0 +1,278 @@
+---
+import { getImage } from "astro:assets";
+import heroImageDesktop from "../assets/images/hero-oficial.jpg";
+import heroImageMobile from "../assets/images/hero-oficial-mobile.jpg";
+import { eventConfig } from "../config/event.ts";
+
+const heroAlt = "Camionetas Toyota Hilux con el logo de Tracción Bruta, atravesando barro al atardecer";
+
+// Art direction manual: en mobile se recorta más cerca de las camionetas
+// (la foto original es vertical y en pantallas anchas queda mucho cielo).
+const mobileVariant = await getImage({
+  src: heroImageMobile,
+  widths: [500, 800, 1000],
+  format: "avif",
+  quality: 66,
+});
+const desktopVariant = await getImage({
+  src: heroImageDesktop,
+  widths: [960, 1400, 1920, 2400],
+  format: "avif",
+  quality: 62,
+});
+---
+
+<section id="top" class="hero" data-hero>
+  <div class="hero-media" data-hero-media>
+    <picture>
+      <source
+        media="(max-width: 47.9375rem)"
+        srcset={mobileVariant.srcSet.attribute}
+        sizes="100vw"
+      />
+      <source srcset={desktopVariant.srcSet.attribute} sizes="100vw" />
+      <img
+        src={desktopVariant.src}
+        alt={heroAlt}
+        loading="eager"
+        fetchpriority="high"
+        class="hero-img"
+      />
+    </picture>
+    <div class="hero-scrim" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-topline container">
+    <p class="eyebrow">{eventConfig.brand.shortIndicator}</p>
+  </div>
+
+  <div class="hero-content container">
+    <div class="hero-title-block">
+      <h1 class="hero-title">
+        <span class="reveal" style="--d:0.05s">TRACCIÓN</span>
+        <span class="reveal" style="--d:0.18s">BRUTA</span>
+      </h1>
+      <p class="hero-tagline reveal" style="--d:0.3s">{eventConfig.brand.tagline}</p>
+    </div>
+
+    <div class="hero-facts reveal" style="--d:0.4s">
+      <div class="hero-date">
+        <span class="hero-date-num">{eventConfig.date.dayRange}</span>
+        <span class="hero-date-month">NOV<br />2026</span>
+      </div>
+      <p class="hero-place">{eventConfig.location.displayShort}</p>
+    </div>
+
+    <div class="hero-ctas reveal" style="--d:0.5s">
+      <a href="#inscripcion" class="btn">Inscribirme</a>
+      <a href="#experiencia" class="btn btn-secondary">Descubrir el evento</a>
+    </div>
+  </div>
+
+  <a href="#evento" class="hero-scroll-cue" aria-label="Bajar a la siguiente sección">
+    <span class="hero-scroll-line" aria-hidden="true"></span>
+    SCROLL
+  </a>
+</section>
+
+<script>
+  const media = document.querySelector<HTMLElement>("[data-hero-media]");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (media && !prefersReduced) {
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      if (y < window.innerHeight * 1.2) {
+        media.style.transform = `translateY(${y * 0.18}px) scale(1.06)`;
+      }
+      ticking = false;
+    };
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+    update();
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background: var(--color-carbon);
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  .hero-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(14, 13, 12, 0.97) 0%, rgba(14, 13, 12, 0.55) 42%, rgba(14, 13, 12, 0.25) 65%, rgba(14, 13, 12, 0.55) 100%),
+      linear-gradient(to right, rgba(14, 13, 12, 0.55) 0%, rgba(14, 13, 12, 0) 45%);
+  }
+
+  .hero-topline {
+    position: relative;
+    z-index: 2;
+    padding-top: 5.5rem;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding-bottom: 6.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .reveal {
+    display: inline-block;
+    animation: reveal-up 0.8s var(--ease) both;
+    animation-delay: var(--d, 0s);
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.6em);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      animation: none;
+    }
+  }
+
+  .hero-title {
+    font-size: var(--fs-hero);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .hero-title span {
+    color: var(--color-bone);
+  }
+
+  .hero-title span:last-child {
+    color: var(--color-accent);
+  }
+
+  .hero-tagline {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+  }
+
+  .hero-facts {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+  }
+
+  .hero-date {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    color: var(--color-bone);
+  }
+
+  .hero-date-num {
+    font-size: clamp(1.4rem, 4.2vw, 2.1rem);
+    white-space: nowrap;
+  }
+
+  .hero-date-month {
+    font-size: 0.85rem;
+    line-height: 1.05;
+    color: var(--color-text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .hero-place {
+    font-size: var(--fs-small);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .hero-scroll-cue {
+    position: absolute;
+    bottom: 1.25rem;
+    right: var(--container-pad);
+    z-index: 2;
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-label);
+    letter-spacing: 0.18em;
+    text-decoration: none;
+  }
+
+  .hero-scroll-line {
+    width: 1px;
+    height: 2.4rem;
+    background: linear-gradient(to bottom, transparent, var(--color-sand));
+  }
+
+  @media (min-width: 48rem) {
+    .hero-scroll-cue {
+      display: flex;
+      writing-mode: vertical-rl;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero-content {
+      padding-bottom: 8rem;
+      max-width: 46rem;
+    }
+  }
+</style>

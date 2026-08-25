@@ -1,0 +1,121 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo.png";
+import { eventConfig } from "../config/event.ts";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <Image src={logo} alt={eventConfig.brand.name} widths={[220, 320]} sizes="220px" format="webp" quality={85} class="footer-logo" />
+      <p class="footer-tagline">{eventConfig.brand.tagline} · {eventConfig.location.town}, {eventConfig.location.province}</p>
+    </div>
+
+    <div class="footer-col">
+      <span class="footer-col-label">Evento</span>
+      <a href="#evento">Qué es</a>
+      <a href="#experiencia">Experiencia</a>
+      <a href="#ubicacion">Ubicación</a>
+      <a href="#inscripcion">Inscribirme</a>
+    </div>
+
+    <div class="footer-col">
+      <span class="footer-col-label">Contacto</span>
+      {eventConfig.whatsapp.number ? (
+        <a href={`https://wa.me/${eventConfig.whatsapp.number}`} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>
+      ) : (
+        <span class="footer-pending">WhatsApp — [A confirmar]</span>
+      )}
+      {eventConfig.social.instagram ? (
+        <a href={eventConfig.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+      ) : (
+        <span class="footer-pending">Instagram — [A confirmar]</span>
+      )}
+      {eventConfig.social.facebook && (
+        <a href={eventConfig.social.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+      )}
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© {year} {eventConfig.brand.name}. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-mud-deep);
+    border-top: 1px solid var(--color-border);
+    padding-top: 3.5rem;
+    padding-bottom: 6.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .site-footer {
+      padding-bottom: 3.5rem;
+    }
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .footer-logo {
+    height: 3.5rem;
+    width: auto;
+  }
+
+  .footer-tagline {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .footer-col-label {
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-steel-light);
+    margin-bottom: 0.25rem;
+  }
+
+  .footer-col a,
+  .footer-pending {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .footer-col a:hover {
+    color: var(--color-bone);
+  }
+
+  .footer-pending {
+    color: var(--color-steel-light);
+  }
+
+  .footer-bottom {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    font-size: var(--fs-small);
+    color: var(--color-steel-light);
+  }
+
+  @media (min-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: 1.4fr 1fr 1fr;
+    }
+  }
+</style>

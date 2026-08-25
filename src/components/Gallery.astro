@@ -1,0 +1,126 @@
+---
+import { Image } from "astro:assets";
+import eventMudPit from "../assets/images/event-mud-pit.jpg";
+import jeepDirtTrail from "../assets/images/jeep-dirt-trail.jpg";
+import jeepDustRoad from "../assets/images/jeep-dust-road.jpg";
+import tireTread from "../assets/images/tire-tread-detail.jpg";
+import redMudWheel from "../assets/images/red-mud-wheel.jpg";
+
+const photos = [
+  { src: eventMudPit, alt: "Camionetas y 4x4 en un pozo de barro durante un evento off-road", span: "wide" },
+  { src: jeepDirtTrail, alt: "Jeep 4x4 salpicado de barro en una huella de tierra", span: "tall" },
+  { src: jeepDustRoad, alt: "Jeep levantando polvo en un camino de tierra", span: "normal" },
+  { src: tireTread, alt: "Detalle de banda de rodamiento off-road", span: "normal" },
+  { src: redMudWheel, alt: "Rueda hundida en barro rojizo", span: "wide" },
+];
+---
+
+<section id="galeria" class="gallery">
+  <div class="container gallery-head">
+    <p class="eyebrow">Galería</p>
+    <h2>Atmósfera Tracción Bruta</h2>
+    <p class="gallery-note">
+      Imágenes temporales de referencia — se reemplazan por fotos y video oficiales del evento.
+    </p>
+  </div>
+
+  <div class="gallery-grid container" tabindex="0" role="region" aria-label="Galería de fotos, desplazable">
+    {photos.map((photo) => (
+      <figure class:list={["gallery-item", `is-${photo.span}`]}>
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          widths={[400, 700, 1000]}
+          sizes="(min-width: 64rem) 40vw, 85vw"
+          quality={72}
+          format="avif"
+          loading="lazy"
+        />
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .gallery {
+    padding-block: var(--space-section);
+    background: var(--color-bg-alt);
+  }
+
+  .gallery-head {
+    margin-bottom: 2rem;
+  }
+
+  .gallery-head h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .gallery-note {
+    margin-top: 0.75rem;
+    font-size: var(--fs-small);
+    color: var(--color-steel-light);
+    max-width: 30rem;
+  }
+
+  .gallery-grid {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 0.5rem;
+  }
+
+  .gallery-item {
+    margin: 0;
+    flex: 0 0 78vw;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+
+  .gallery-item.is-wide {
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-item :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .gallery-item:hover :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .gallery-grid {
+      overflow: visible;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 11rem;
+      gap: 0.85rem;
+    }
+
+    .gallery-item {
+      flex: initial;
+      aspect-ratio: auto;
+    }
+
+    .gallery-item.is-wide {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .gallery-item.is-tall {
+      grid-row: span 3;
+    }
+
+    .gallery-item.is-normal {
+      grid-row: span 2;
+    }
+  }
+</style>

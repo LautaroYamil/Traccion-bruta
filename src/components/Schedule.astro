@@ -1,0 +1,158 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const days = eventConfig.schedule;
+---
+
+<section id="cronograma" class="schedule">
+  <div class="container">
+    <div class="schedule-head">
+      <div>
+        <p class="eyebrow">Cronograma</p>
+        <h2>Cómo se arma cada día</h2>
+      </div>
+      {eventConfig.scheduleIsDemo && (
+        <p class="schedule-note">
+          <span class="demo-tag">Demo</span>
+          Horarios de ejemplo — se confirman más cerca de la fecha.
+        </p>
+      )}
+    </div>
+
+    <div class="schedule-tabs" role="tablist" aria-label="Días del evento" data-schedule-tabs>
+      {days.map((day, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${day.date}`}
+          aria-controls={`panel-${day.date}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          class="schedule-tab"
+          data-schedule-tab
+        >
+          {day.label}
+        </button>
+      ))}
+    </div>
+
+    {days.map((day, i) => (
+      <div
+        id={`panel-${day.date}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${day.date}`}
+        class="schedule-panel"
+        hidden={i !== 0}
+        data-schedule-panel
+      >
+        <ol class="schedule-timeline">
+          {day.items.map((item) => (
+            <li>
+              <span class="schedule-time">{item.time}</span>
+              <div>
+                <p class="schedule-item-title">{item.title}</p>
+                {item.description && <p class="schedule-item-desc">{item.description}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>("[data-schedule-tab]");
+  const panels = document.querySelectorAll<HTMLElement>("[data-schedule-panel]");
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+      panels.forEach((p) => (p.hidden = true));
+      tab.setAttribute("aria-selected", "true");
+      panels[i].hidden = false;
+    });
+  });
+</script>
+
+<style>
+  .schedule {
+    padding-block: var(--space-section);
+  }
+
+  .schedule-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .schedule-head h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .schedule-note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--color-text-muted);
+  }
+
+  .schedule-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+    overflow-x: auto;
+  }
+
+  .schedule-tab {
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 1rem;
+    padding: 0.75rem 1.1rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .schedule-tab[aria-selected="true"] {
+    color: var(--color-bone);
+    border-bottom-color: var(--color-accent);
+  }
+
+  .schedule-timeline li {
+    display: flex;
+    gap: 1.5rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--color-border);
+    position: relative;
+  }
+
+  .schedule-timeline li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .schedule-time {
+    flex: 0 0 4.5rem;
+    font-family: var(--font-display);
+    color: var(--color-accent);
+    font-size: 1rem;
+  }
+
+  .schedule-item-title {
+    font-weight: 600;
+  }
+
+  .schedule-item-desc {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+  }
+</style>

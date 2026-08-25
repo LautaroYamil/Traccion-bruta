@@ -1,0 +1,133 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const principal = eventConfig.sponsors.filter((s) => s.tier === "principal");
+const sponsors = eventConfig.sponsors.filter((s) => s.tier === "sponsor");
+const collaborators = eventConfig.sponsors.filter((s) => s.tier === "colaborador");
+const anyDemo = eventConfig.sponsors.some((s) => s.isDemo);
+---
+
+<section id="sponsors" class="sponsors">
+  <div class="container">
+    <div class="sponsors-head">
+      <div>
+        <p class="eyebrow">Sponsors</p>
+        <h2>Quiénes lo hacen posible</h2>
+      </div>
+      {anyDemo && (
+        <p class="sponsors-note">
+          <span class="demo-tag">Demo</span>
+          Marcas de ejemplo para probar composición — no son sponsors confirmados.
+        </p>
+      )}
+    </div>
+
+    {principal.length > 0 && (
+      <div class="sponsor-tier sponsor-tier-principal">
+        <span class="sponsor-tier-label">Sponsor principal</span>
+        <div class="sponsor-plates">
+          {principal.map((s) => (
+            <span class="sponsor-plate sponsor-plate-lg">{s.name}</span>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {sponsors.length > 0 && (
+      <div class="sponsor-tier">
+        <span class="sponsor-tier-label">Sponsors</span>
+        <div class="sponsor-plates">
+          {sponsors.map((s) => (
+            <span class="sponsor-plate">{s.name}</span>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {collaborators.length > 0 && (
+      <div class="sponsor-tier">
+        <span class="sponsor-tier-label">Colaboradores</span>
+        <div class="sponsor-plates">
+          {collaborators.map((s) => (
+            <span class="sponsor-plate sponsor-plate-sm">{s.name}</span>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .sponsors {
+    padding-block: var(--space-section);
+  }
+
+  .sponsors-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .sponsors-head h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .sponsors-note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--color-text-muted);
+    max-width: 24rem;
+  }
+
+  .sponsor-tier {
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .sponsor-tier:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sponsor-tier-label {
+    display: block;
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-steel-light);
+    margin-bottom: 1rem;
+  }
+
+  .sponsor-plates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .sponsor-plate {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    padding: 0.75em 1.1em;
+    border: 1px solid var(--color-border);
+    color: var(--color-bone);
+    font-size: 1rem;
+  }
+
+  .sponsor-plate-lg {
+    font-size: 1.6rem;
+    padding: 1em 1.6em;
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .sponsor-plate-sm {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import { eventConfig } from "../config/event.ts";
+---
+
+<section id="evento" class="manifesto">
+  <div class="container manifesto-grid">
+    <p class="eyebrow manifesto-eyebrow">Qué es {eventConfig.brand.name}</p>
+
+    <h2 class="manifesto-statement">
+      No venís a mirar.<br />
+      Venís a meterte<br />
+      <span class="text-accent">al barro.</span>
+    </h2>
+
+    <div class="manifesto-support">
+      <p>
+        Tracción Bruta es un encuentro para los que disfrutan las camionetas, el barro y el off-road de verdad. Vení con
+        tu 4x4, metete al trompódromo, girá, patiná, embarrala y disfrutá tres días de motores, música y amigos.
+      </p>
+      <p class="manifesto-support-muted">
+        No es una carrera — se entra al trompódromo a girar y patinar en el barro. Hay lugar para exhibición, familia y comunidad.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .manifesto {
+    padding-block: var(--space-section);
+    background: var(--color-bg);
+  }
+
+  .manifesto-grid {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .manifesto-eyebrow {
+    grid-column: 1;
+  }
+
+  .manifesto-statement {
+    font-size: var(--fs-h1);
+    max-width: 18ch;
+  }
+
+  .text-accent {
+    color: var(--color-accent);
+  }
+
+  .manifesto-support {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-size: var(--fs-body-lg);
+    color: var(--color-text-muted);
+    max-width: 34rem;
+  }
+
+  .manifesto-support-muted {
+    color: var(--color-steel-light);
+    font-size: var(--fs-body);
+  }
+
+  @media (min-width: 64rem) {
+    .manifesto-grid {
+      grid-template-columns: repeat(12, 1fr);
+      align-items: start;
+      column-gap: 2rem;
+    }
+
+    .manifesto-eyebrow {
+      grid-column: 1 / span 3;
+    }
+
+    .manifesto-statement {
+      grid-column: 1 / span 7;
+      font-size: clamp(2.6rem, 4.2vw, 4.2rem);
+    }
+
+    .manifesto-support {
+      grid-column: 8 / span 5;
+      padding-top: 0.6rem;
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const facts = [
+  { label: "Fecha", value: eventConfig.date.dayRange, sub: eventConfig.date.monthYear },
+  {
+    label: "Lugar",
+    value: eventConfig.location.town,
+    sub: `${eventConfig.location.province} · ${eventConfig.location.country}`,
+  },
+  {
+    label: "Inscripción",
+    value: eventConfig.price.display,
+    sub: eventConfig.price.isDemo ? "Precio demo" : "",
+  },
+];
+
+const whatsappUrl = eventConfig.whatsapp.number ? `https://wa.me/${eventConfig.whatsapp.number}` : null;
+---
+
+<section class="quick-facts" aria-label="Datos rápidos del evento">
+  <div class="container">
+    <dl class="facts-grid">
+      {facts.map((fact) => (
+        <div class="fact">
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+          {fact.sub && <p class="fact-sub">{fact.sub}</p>}
+        </div>
+      ))}
+    </dl>
+
+    {whatsappUrl && (
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="quick-facts-whatsapp">
+        <span>¿Tenés dudas?</span>
+        <span class="quick-facts-whatsapp-cta">Hablá con nosotros →</span>
+      </a>
+    )}
+  </div>
+</section>
+
+<style>
+  .quick-facts {
+    background: var(--color-bg-alt);
+    border-block: 1px solid var(--color-border);
+    padding-block: 2.5rem;
+  }
+
+  .facts-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem 1rem;
+  }
+
+  .fact {
+    padding-right: 1rem;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .fact:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .fact dt {
+    font-size: var(--fs-label);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(1.05rem, 4vw, 1.5rem);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  .fact-sub {
+    margin: 0.35rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--color-steel-light);
+  }
+
+  .quick-facts-whatsapp {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text-muted);
+    font-size: var(--fs-small);
+  }
+
+  .quick-facts-whatsapp-cta {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 1.05rem;
+    color: var(--color-bone);
+    transition: color 0.2s var(--ease);
+  }
+
+  .quick-facts-whatsapp:hover .quick-facts-whatsapp-cta {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 40rem) {
+    .fact dd {
+      font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .quick-facts {
+      padding-block: 3rem;
+    }
+
+    .facts-grid {
+      gap: 2.5rem;
+    }
+
+    .fact {
+      padding-right: 2.5rem;
+    }
+  }
+</style>

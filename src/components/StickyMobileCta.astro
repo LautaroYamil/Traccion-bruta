@@ -1,0 +1,43 @@
+<div class="sticky-cta" data-sticky-cta role="region" aria-label="Inscripción rápida">
+  <a href="#inscripcion" class="btn btn-block">Inscribirme</a>
+</div>
+
+<script>
+  const hero = document.querySelector("[data-hero]");
+  const cta = document.querySelector("[data-sticky-cta]");
+
+  if (hero && cta) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        cta.classList.toggle("is-visible", !entry.isIntersecting);
+      },
+      { rootMargin: "-10% 0px 0px 0px" }
+    );
+    observer.observe(hero);
+  }
+</script>
+
+<style>
+  .sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: 0.85rem var(--container-pad);
+    padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(14, 13, 12, 0.98) 60%, rgba(14, 13, 12, 0));
+    transform: translateY(120%);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .sticky-cta.is-visible {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 64rem) {
+    .sticky-cta {
+      display: none;
+    }
+  }
+</style>

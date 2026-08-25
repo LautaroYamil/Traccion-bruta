@@ -1,0 +1,124 @@
+---
+import { getImage } from "astro:assets";
+import posterImage from "../assets/images/visual-block-poster.jpg";
+
+const poster = await getImage({ src: posterImage, width: 1600, format: "avif", quality: 72 });
+---
+
+<section class="visual-block">
+  <video
+    class="visual-block-video"
+    data-visual-video
+    data-src="/videos/visual-block.mp4"
+    poster={poster.src}
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+  ></video>
+  <div class="visual-block-scrim" aria-hidden="true"></div>
+
+  <p class="visual-block-caption">
+    <span class="eyebrow">Así se vive</span>
+    Adentro del barro
+  </p>
+  <span class="visual-block-mark">TRACCIÓN BRUTA — 2026</span>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>(".visual-block");
+  const video = document.querySelector<HTMLVideoElement>("[data-visual-video]");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (section && video && !prefersReduced) {
+    let loaded = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            if (!loaded) {
+              const src = video.dataset.src;
+              if (src) {
+                const source = document.createElement("source");
+                source.src = src;
+                source.type = "video/mp4";
+                video.appendChild(source);
+                video.load();
+              }
+              loaded = true;
+            }
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    observer.observe(section);
+  }
+</script>
+
+<style>
+  .visual-block {
+    position: relative;
+    height: clamp(20rem, 58vw, 46rem);
+    overflow: hidden;
+    background: var(--color-carbon);
+  }
+
+  /* El cuatriciclo y la salpicadura de barro pasan por la parte baja del
+     video original — priorizamos esa zona por sobre el cielo/monte de arriba. */
+  .visual-block-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 66%;
+  }
+
+  /* Oscurece el borde inferior: hace legible el texto y suaviza el empalme
+     con la sección siguiente (Ubicación), que arranca con una foto clara. */
+  .visual-block-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(14, 13, 12, 0.92) 0%, rgba(14, 13, 12, 0.35) 22%, rgba(14, 13, 12, 0) 45%);
+  }
+
+  .visual-block-caption {
+    position: absolute;
+    left: var(--container-pad);
+    bottom: 1.25rem;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(1.3rem, 4vw, 2.2rem);
+    color: var(--color-bone);
+    line-height: 1;
+  }
+
+  .visual-block-caption .eyebrow {
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+
+  .visual-block-mark {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .visual-block-mark {
+      display: block;
+      position: absolute;
+      bottom: 1.25rem;
+      right: var(--container-pad);
+      font-size: var(--fs-label);
+      letter-spacing: 0.14em;
+      color: rgba(237, 230, 214, 0.7);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+  }
+</style>

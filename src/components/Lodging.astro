@@ -1,0 +1,131 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const inquiryMessage = `Hola! Vi tu contacto en la web de Tracción Bruta y quiero consultar disponibilidad para el ${eventConfig.date.display}.`;
+
+const options = eventConfig.lodging.options.map((place) => ({
+  name: place.name,
+  href: `https://wa.me/${place.whatsapp}?text=${encodeURIComponent(inquiryMessage)}`,
+}));
+
+const generalWhatsappUrl = eventConfig.whatsapp.number
+  ? `https://wa.me/${eventConfig.whatsapp.number}?text=${encodeURIComponent(eventConfig.lodging.whatsappMessage)}`
+  : null;
+---
+
+<section id="hospedajes" class="lodging">
+  <div class="container">
+    <div class="lodging-head">
+      <p class="eyebrow">Hospedajes</p>
+      <h2>¿Venís de afuera?</h2>
+      <p class="lodging-copy">
+        Opciones de hoteles, cabañas y campings en {eventConfig.location.town} para los tres días del
+        encuentro. Tocá una para escribirle directo por WhatsApp.
+      </p>
+    </div>
+
+    <ul class="lodging-grid">
+      {options.map((place) => (
+        <li>
+          <a href={place.href} target="_blank" rel="noopener noreferrer" class="lodging-item">
+            <span class="lodging-item-name">{place.name}</span>
+            <span class="lodging-item-cta">WhatsApp →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {generalWhatsappUrl && (
+      <p class="lodging-fallback">
+        ¿No encontraste lugar? <a href={generalWhatsappUrl} target="_blank" rel="noopener noreferrer">Consultanos por WhatsApp →</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  .lodging {
+    padding-block: var(--space-section);
+    background: var(--color-bg-alt);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .lodging-head h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .lodging-copy {
+    margin-top: 1rem;
+    max-width: 34rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-body-lg);
+  }
+
+  .lodging-grid {
+    margin-top: 2.25rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .lodging-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1em 1.2em;
+    background: var(--color-carbon);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 3% 100%, 0 85%);
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+
+  .lodging-item:hover {
+    border-color: var(--color-accent);
+    background: var(--color-mud-deep);
+  }
+
+  .lodging-item-name {
+    font-weight: 600;
+    color: var(--color-bone);
+  }
+
+  .lodging-item-cta {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
+  .lodging-fallback {
+    margin-top: 1.75rem;
+    font-size: var(--fs-small);
+    color: var(--color-steel-light);
+  }
+
+  .lodging-fallback a {
+    color: var(--color-text-muted);
+    text-decoration: underline;
+  }
+
+  .lodging-fallback a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 40rem) {
+    .lodging-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lodging-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

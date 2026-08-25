@@ -1,0 +1,109 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const anyDemo = eventConfig.categories.some((c) => c.isDemo);
+---
+
+<section id="categorias" class="categories">
+  <div class="container categories-head">
+    <div>
+      <p class="eyebrow">Categorías</p>
+      <h2>En qué vas a correr</h2>
+    </div>
+    {anyDemo && (
+      <p class="categories-note">
+        <span class="demo-tag">Demo</span>
+        Categorías de ejemplo — se definen con la organización.
+      </p>
+    )}
+  </div>
+
+  <div class="categories-track container" tabindex="0" role="region" aria-label="Lista de categorías, desplazable">
+    {eventConfig.categories.map((cat, i) => (
+      <article class="category-plate">
+        <span class="category-id">{String(i + 1).padStart(2, "0")}</span>
+        <h3>{cat.label}</h3>
+        <p>{cat.description}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .categories {
+    padding-block: var(--space-section);
+    background: var(--color-bg-alt);
+  }
+
+  .categories-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .categories-head h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .categories-note {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-small);
+    color: var(--color-text-muted);
+    max-width: 22rem;
+  }
+
+  .categories-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .category-plate {
+    scroll-snap-align: start;
+    flex: 0 0 15rem;
+    background: var(--color-carbon);
+    border: 1px solid var(--color-border);
+    padding: 1.5rem;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 8% 100%, 0 88%);
+  }
+
+  .category-id {
+    display: block;
+    font-family: var(--font-display);
+    color: var(--color-accent);
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .category-plate h3 {
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    font-family: var(--font-display);
+    margin-bottom: 0.5rem;
+  }
+
+  .category-plate p {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 56rem) {
+    .categories-track {
+      overflow: visible;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .category-plate {
+      flex: initial;
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { eventConfig } from "../config/event.ts";
+---
+
+<section id="faq" class="faq">
+  <div class="container faq-inner">
+    <div class="faq-intro">
+      <p class="eyebrow">Preguntas frecuentes</p>
+      <h2>Antes de anotarte</h2>
+    </div>
+
+    <div class="faq-list">
+      {eventConfig.faq.map((item) => (
+        <details class="faq-item">
+          <summary>
+            <span>{item.question}</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer">
+            <p>{item.answer}</p>
+            {item.isPlaceholder && <span class="demo-tag">Respuesta a confirmar</span>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: var(--space-section);
+    background: var(--color-bg-alt);
+  }
+
+  .faq-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .faq-intro h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .faq-item {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-item:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: 1.05rem;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    flex-shrink: 0;
+    position: relative;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    background: var(--color-accent);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .faq-icon::before {
+    width: 100%;
+    height: 2px;
+  }
+
+  .faq-icon::after {
+    width: 2px;
+    height: 100%;
+  }
+
+  .faq-item[open] .faq-icon::after {
+    transform: rotate(90deg) scaleX(0);
+  }
+
+  .faq-answer {
+    padding-bottom: 1.4rem;
+    max-width: 42rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .faq-answer p {
+    color: var(--color-text-muted);
+  }
+
+  .faq-answer .demo-tag {
+    align-self: flex-start;
+  }
+</style>

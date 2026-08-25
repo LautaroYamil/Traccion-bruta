@@ -1,0 +1,127 @@
+---
+import { eventConfig } from "../config/event.ts";
+
+const townQuery = `${eventConfig.location.town}, ${eventConfig.location.province}, ${eventConfig.location.country}`;
+const mapsSearchUrl =
+  eventConfig.location.mapsUrl ??
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(townQuery)}`;
+const mapsQuery = eventConfig.location.coordinates
+  ? `${eventConfig.location.coordinates.lat},${eventConfig.location.coordinates.lng}`
+  : townQuery;
+const mapsEmbedSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapsQuery)}&z=15&output=embed`;
+---
+
+<section id="ubicacion" class="location">
+  <div class="container location-inner">
+    <p class="eyebrow">Ubicación</p>
+    <h2>{eventConfig.location.venueName ?? eventConfig.location.town}</h2>
+
+    <p class="location-copy">
+      El encuentro se desarrolla en el {eventConfig.location.venueName}, en {eventConfig.location.town} — en pleno
+      corazón de la selva misionera, con tierra colorada y monte cerrado como escenario natural del off-road.
+    </p>
+
+    <dl class="location-facts">
+      <div>
+        <dt>Localidad</dt>
+        <dd>{eventConfig.location.town}, {eventConfig.location.province}</dd>
+      </div>
+    </dl>
+
+    <a href={mapsSearchUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+      Ver en el mapa
+    </a>
+
+    <div class="location-map">
+      <iframe
+        title={`Mapa de ${eventConfig.location.town}`}
+        src={mapsEmbedSrc}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<style>
+  .location {
+    background: var(--color-bg-alt);
+    padding-block: var(--space-section);
+  }
+
+  .location-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .location-inner h2 {
+    font-size: var(--fs-h2);
+    margin-top: 0.5rem;
+  }
+
+  .location-copy {
+    margin-top: 1.25rem;
+    max-width: 40rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-body-lg);
+  }
+
+  .location-facts {
+    margin: 2rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .location-facts > div {
+    border-top: 1px solid var(--color-border);
+    padding-top: 0.75rem;
+  }
+
+  .location-facts dt {
+    font-size: var(--fs-label);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-steel-light);
+    margin-bottom: 0.25rem;
+  }
+
+  .location-facts dd {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .location-map {
+    margin-top: 2.5rem;
+    width: 100%;
+    max-width: 64rem;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-accent);
+    box-shadow: 0 0 0 6px var(--color-mud-deep);
+    filter: grayscale(0.65) contrast(1.1) brightness(0.85) sepia(0.15);
+  }
+
+  .location-map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  @media (min-width: 56rem) {
+    .location-facts {
+      flex-direction: row;
+      justify-content: center;
+      gap: 3rem;
+      max-width: none;
+    }
+
+    .location-facts > div {
+      flex: 1;
+      max-width: 16rem;
+    }
+  }
+</style>
