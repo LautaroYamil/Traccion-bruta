@@ -10,8 +10,10 @@ Guía para dejar funcionando de verdad el registro de inscripciones. Se hace una
 4. En la fila 1, cargá estos encabezados, uno por columna, en este orden exacto:
 
    ```
-   ID | Fecha | Nombre | Apellido | DNI | WhatsApp | Localidad | Categoría | Vehículo | Modelo | Patente | Acompañantes | Observaciones | Pago | Estado
+   ID | Fecha | Nombre | Apellido | DNI | WhatsApp | Localidad | Categoría | Vehículo | Modelo | Patente | Pago
    ```
+
+   La columna **Pago** admite dos valores: `Pendiente` o `Pago`.
 
    El orden importa: el script escribe cada fila como un array posicional, no por nombre de columna.
 
@@ -49,7 +51,7 @@ Eso confirma que el `doGet` responde. Para probar el registro real (`doPost`), d
 ```bash
 curl -X POST "TU_URL_AQUI" \
   -H "Content-Type: text/plain;charset=utf-8" \
-  -d '{"nombre":"Juan","apellido":"Prueba","whatsapp":"+5493751000000","localidad":"Posadas","categoria":"4x4 Estándar","vehiculoMarca":"Toyota","vehiculoModelo":"Hilux","acompanantes":"0"}'
+  -d '{"nombre":"Juan","apellido":"Prueba","whatsapp":"+5493751000000","localidad":"Posadas","vehiculoMarca":"Toyota","vehiculoModelo":"Hilux"}'
 ```
 
 Deberías obtener `{"ok":true,"id":"TB-001"}` y ver la fila nueva en la planilla. Si mandás el mismo comando de nuevo, tiene que aparecer `TB-002`, etc.
@@ -73,6 +75,7 @@ En cuanto esos dos valores dejen de ser `null`, el formulario deja de simular y 
 
 ## Notas
 
-- **No borres filas** de la planilla para "limpiar" pruebas — el ID de la siguiente inscripción se calcula contando filas, así que borrar filas puede generar IDs repetidos. Para descartar una inscripción de prueba, cambiá su columna **Estado** a `Cancelado` en vez de borrar la fila.
+- **No borres filas** de la planilla para "limpiar" pruebas — el ID de la siguiente inscripción se calcula contando filas, así que borrar filas puede generar IDs repetidos.
+- Si actualizás `Code.gs` a esta versión y la planilla todavía tiene columnas viejas (Acompañantes, Observaciones, Estado), corré `formatSheet` de nuevo desde el editor de Apps Script — las borra automáticamente y deja solo las 12 columnas actuales.
 - El honeypot (campo `website`) se revisa también del lado del servidor, no solo en el navegador — si algún bot manda el formulario sin pasar por el JS del sitio, igual se descarta.
 - Si en algún momento activás el campo DNI (`eventConfig.form.collectDni = true` en `event.ts` + descomentar el campo en `RegistrationForm.astro`), no hace falta tocar `Code.gs`: la columna DNI ya está contemplada.

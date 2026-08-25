@@ -51,13 +51,13 @@ Todavía no están confirmados: sponsors (por ahora no se agregan — el organiz
 
 Flujo: **Web → Formulario → Google Sheets (vía Apps Script) → WhatsApp.**
 
-1. El usuario completa el formulario en la página, en dos pasos (datos personales / vehículo): nombre, apellido, WhatsApp, localidad, acompañantes, marca, modelo, patente (opcional). El DNI existe como campo preparado pero **no se pide** salvo que se confirme que el evento lo requiere (`eventConfig.form.collectDni`, hoy en `false`).
+1. El usuario completa el formulario en la página, en dos pasos (datos personales / vehículo): nombre, apellido, WhatsApp, localidad, marca, modelo, patente (opcional). El DNI existe como campo preparado pero **no se pide** salvo que se confirme que el evento lo requiere (`eventConfig.form.collectDni`, hoy en `false`).
 2. El formulario incluye un honeypot anti-spam y validación en el cliente (por paso, con mensajes inline).
 3. Al enviar, el frontend hace `POST` al Web App de Apps Script.
-4. Apps Script valida y sanea los datos server-side, genera un ID incremental (`TB-001`, `TB-002`, ...), agrega la fila a la planilla con estado `Pendiente` y pago `Pendiente`, y devuelve `{ ok: true, id }`.
+4. Apps Script valida y sanea los datos server-side, genera un ID incremental (`TB-001`, `TB-002`, ...), agrega la fila a la planilla con pago `Pendiente`, y devuelve `{ ok: true, id }`.
 5. Solo si la respuesta es exitosa, el frontend arma el mensaje de WhatsApp con los datos de la inscripción y abre `wa.me/<numero>?text=...`.
 6. Si Apps Script falla, se muestra un estado de error claro y **no** se abre WhatsApp — no queremos confirmar algo que no quedó registrado.
-7. El organizador administra manualmente los estados (`Pendiente`/`Confirmado`/`Cancelado`) y el pago (`Pendiente`/`Pagado`/`Exento`) directamente en la planilla.
+7. El organizador administra manualmente el pago (`Pendiente`/`Pago`) directamente en la planilla — es la única columna de seguimiento, no hay una columna de "Estado" separada.
 
 **Estado actual: conectado y probado en vivo.** `eventConfig.appsScript.endpointUrl` apunta al Web App real (todavía la versión de prueba de `Code.gs`, con un modo debug activado — ver nota abajo) y `eventConfig.whatsapp.number` tiene el número real del organizador. El flujo se probó de punta a punta: el formulario escribe filas reales en la planilla y abre WhatsApp con el mensaje de confirmación. Guía de setup del lado de Google en [`apps-script/README.md`](apps-script/README.md) (el código del endpoint está en `apps-script/Code.gs`).
 

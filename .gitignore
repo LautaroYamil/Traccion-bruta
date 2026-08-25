@@ -26,5 +26,5 @@ pnpm-debug.log*
 # wrangler local state/cache
 .wrangler/
 
-# claude code local-only settings
-.claude/settings.local.json
+# claude code local-only state
+.claude/

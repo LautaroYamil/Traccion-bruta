@@ -52,10 +52,7 @@ function doPost(e) {
       sanitize(data.vehiculoMarca),
       sanitize(data.vehiculoModelo),
       sanitize(data.patente || ''),
-      Number(data.acompanantes) || 0,
-      sanitize(data.observaciones || ''),
-      'Pendiente', // Pago
-      'Pendiente', // Estado
+      'Pendiente', // Pago: Pendiente | Pago
     ]);
 
     return jsonResponse({ ok: true, id: id });
@@ -88,7 +85,7 @@ function getSheet() {
 
 // Numera según la cantidad de filas ya escritas (fila 1 = encabezado).
 // Si se borran filas a mano se pueden repetir IDs — no borrar filas,
-// usar la columna "Estado" (Cancelado) en su lugar.
+// usar la columna "Pago" en su lugar si hace falta marcar algo como inválido.
 function nextId(sheet) {
   var lastRow = sheet.getLastRow();
   var n = lastRow < 2 ? 1 : lastRow;
@@ -107,8 +104,9 @@ function jsonResponse(obj) {
  * Utilidad de formato — se corre UNA VEZ a mano, no la llama la web.
  * En el editor de Apps Script: elegí "formatSheet" en el desplegable de
  * funciones (al lado del botón ▷ Ejecutar) y tocá Ejecutar.
- * Se puede volver a correr las veces que quieras, deja todo como la
- * primera vez (no duplica nada).
+ * Se puede volver a correr las veces que quieras, deja todo prolijo de nuevo.
+ * Si la hoja tiene columnas viejas de más (por ejemplo Acompañantes,
+ * Observaciones o Estado de una versión anterior), las borra.
  */
 function formatSheet() {
   var sheet = getSheet();
@@ -124,11 +122,14 @@ function formatSheet() {
     'Vehículo',
     'Modelo',
     'Patente',
-    'Acompañantes',
-    'Observaciones',
     'Pago',
-    'Estado',
   ];
+
+  // Si quedaron columnas de una estructura vieja (más ancha), las borramos.
+  var currentMaxCols = sheet.getMaxColumns();
+  if (currentMaxCols > headers.length) {
+    sheet.deleteColumns(headers.length + 1, currentMaxCols - headers.length);
+  }
 
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
 
@@ -144,8 +145,8 @@ function formatSheet() {
   sheet.setRowHeight(1, 32);
 
   // Anchos de columna razonables (ID, Fecha, Nombre, Apellido, DNI, WhatsApp,
-  // Localidad, Categoría, Vehículo, Modelo, Patente, Acompañantes, Observaciones, Pago, Estado)
-  var widths = [70, 130, 110, 110, 90, 120, 120, 130, 100, 100, 90, 100, 220, 100, 100];
+  // Localidad, Categoría, Vehículo, Modelo, Patente, Pago)
+  var widths = [70, 130, 110, 110, 90, 120, 120, 130, 100, 100, 90, 100];
   widths.forEach(function (w, i) {
     sheet.setColumnWidth(i + 1, w);
   });
@@ -166,56 +167,32 @@ function formatSheet() {
     .getRange(1, 1, lastRow, headers.length)
     .applyRowBanding(SpreadsheetApp.BandingTheme.BROWN, true, false);
 
-  // Desplegables para Pago y Estado, en vez de escribirlos a mano
-  var estadoRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Pendiente', 'Confirmado', 'Cancelado'], true)
-    .setAllowInvalid(false)
-    .build();
+  // Desplegable para Pago, en vez de escribirlo a mano
   var pagoRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(['Pendiente', 'Pagado', 'Exento'], true)
+    .requireValueInList(['Pendiente', 'Pago'], true)
     .setAllowInvalid(false)
     .build();
-  sheet.getRange(2, 14, sheet.getMaxRows() - 1, 1).setDataValidation(pagoRule); // N: Pago
-  sheet.getRange(2, 15, sheet.getMaxRows() - 1, 1).setDataValidation(estadoRule); // O: Estado
+  sheet.getRange(2, headers.length, sheet.getMaxRows() - 1, 1).setDataValidation(pagoRule);
 
-  // Colores condicionales para Estado (O) y Pago (N)
+  // Colores condicionales para Pago
   var rules = sheet.getConditionalFormatRules();
   rules = rules.filter(function (r) {
     return false;
   }); // limpiamos reglas previas para no duplicar
 
-  var estadoRange = sheet.getRange(2, 15, sheet.getMaxRows() - 1, 1);
-  var pagoRange = sheet.getRange(2, 14, sheet.getMaxRows() - 1, 1);
+  var pagoRange = sheet.getRange(2, headers.length, sheet.getMaxRows() - 1, 1);
 
   rules.push(
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenTextEqualTo('Confirmado')
-      .setBackground('#d9ead3')
-      .setFontColor('#274e13')
-      .setRanges([estadoRange])
-      .build(),
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenTextEqualTo('Cancelado')
-      .setBackground('#f4cccc')
-      .setFontColor('#7a2e1b')
-      .setRanges([estadoRange])
-      .build(),
     SpreadsheetApp.newConditionalFormatRule()
       .whenTextEqualTo('Pendiente')
       .setBackground('#fff2cc')
       .setFontColor('#7f6000')
-      .setRanges([estadoRange, pagoRange])
-      .build(),
-    SpreadsheetApp.newConditionalFormatRule()
-      .whenTextEqualTo('Pagado')
-      .setBackground('#d9ead3')
-      .setFontColor('#274e13')
       .setRanges([pagoRange])
       .build(),
     SpreadsheetApp.newConditionalFormatRule()
-      .whenTextEqualTo('Exento')
-      .setBackground('#cfe2f3')
-      .setFontColor('#1155cc')
+      .whenTextEqualTo('Pago')
+      .setBackground('#d9ead3')
+      .setFontColor('#274e13')
       .setRanges([pagoRange])
       .build()
   );
