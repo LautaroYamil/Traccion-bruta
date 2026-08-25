@@ -32,7 +32,7 @@ const links = [
   </div>
 
   <div id="nav-overlay" class="nav-overlay" data-nav-overlay>
-    <nav class="nav-overlay-links" aria-label="Menú">
+    <nav class="nav-overlay-links" data-nav-overlay-links aria-label="Menú">
       {links.map((l) => (
         <a href={l.href} data-nav-link>{l.label}</a>
       ))}
@@ -44,13 +44,34 @@ const links = [
 <script>
   const nav = document.querySelector("[data-nav]");
   const toggle = document.querySelector("[data-nav-toggle]");
-  const overlay = document.querySelector("[data-nav-overlay]");
+  const overlay = document.querySelector<HTMLElement>("[data-nav-overlay]");
+  const overlayLinks = document.querySelector("[data-nav-overlay-links]");
   const links = document.querySelectorAll("[data-nav-link]");
 
-  const setOpen = (open: boolean) => {
+  // overflow:hidden solo en <body> no frena el scroll táctil en iOS Safari
+  // (el fondo se sigue moviendo debajo del overlay). Fijamos el body en su
+  // posición actual mientras el menú está abierto.
+  let scrollY = 0;
+
+  const setOpen = (open: boolean, restoreScroll = true) => {
     toggle?.setAttribute("aria-expanded", String(open));
     overlay?.classList.toggle("is-open", open);
-    document.body.style.overflow = open ? "hidden" : "";
+
+    if (open) {
+      scrollY = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+    } else {
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      // Al cerrar por click en un link navegamos nosotros mismos (ver abajo),
+      // así que no pisamos ese salto restaurando el scroll viejo acá.
+      if (restoreScroll) window.scrollTo(0, scrollY);
+    }
   };
 
   toggle?.addEventListener("click", () => {
@@ -58,7 +79,26 @@ const links = [
     setOpen(!isOpen);
   });
 
-  links.forEach((link) => link.addEventListener("click", () => setOpen(false)));
+  links.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href");
+      setOpen(false, false);
+      if (href && href.startsWith("#")) {
+        event.preventDefault();
+        // Un frame para que el body salga de position:fixed antes de saltar.
+        requestAnimationFrame(() => {
+          document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    });
+  });
+
+  // Cerrar al tocar el fondo oscuro (fuera de los links del menú).
+  overlay?.addEventListener("click", (event) => {
+    if (!overlayLinks?.contains(event.target as Node)) {
+      setOpen(false);
+    }
+  });
 
   const onScroll = () => {
     const y = window.scrollY;
