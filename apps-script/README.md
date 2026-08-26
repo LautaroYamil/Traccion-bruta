@@ -10,7 +10,7 @@ Guía para dejar funcionando de verdad el registro de inscripciones. Se hace una
 4. En la fila 1, cargá estos encabezados, uno por columna, en este orden exacto:
 
    ```
-   ID | Fecha | Nombre | Apellido | DNI | WhatsApp | Localidad | Categoría | Vehículo | Modelo | Patente | Pago
+   ID | Fecha | Nombre | Apellido | DNI | WhatsApp | Localidad | Vehículo | Modelo | Patente | Pago
    ```
 
    La columna **Pago** admite dos valores: `Pendiente` o `Pago`.
@@ -76,6 +76,5 @@ En cuanto esos dos valores dejen de ser `null`, el formulario deja de simular y 
 ## Notas
 
 - **No borres filas** de la planilla para "limpiar" pruebas — el ID de la siguiente inscripción se calcula contando filas, así que borrar filas puede generar IDs repetidos.
-- Si actualizás `Code.gs` a esta versión y la planilla todavía tiene columnas viejas (Acompañantes, Observaciones, Estado), corré `formatSheet` de nuevo desde el editor de Apps Script — las borra automáticamente y deja solo las 12 columnas actuales.
+- Si actualizás `Code.gs` a esta versión y la planilla todavía tiene columnas viejas (Acompañantes, Observaciones, Estado, Categoría), corré `formatSheet` de nuevo desde el editor de Apps Script — las borra automáticamente y deja solo las 11 columnas actuales.
 - El honeypot (campo `website`) se revisa también del lado del servidor, no solo en el navegador — si algún bot manda el formulario sin pasar por el JS del sitio, igual se descarta.
-- Si en algún momento activás el campo DNI (`eventConfig.form.collectDni = true` en `event.ts` + descomentar el campo en `RegistrationForm.astro`), no hace falta tocar `Code.gs`: la columna DNI ya está contemplada.

@@ -49,7 +49,6 @@ function doPost(e) {
       sanitize(data.dni || ''),
       sanitize(data.whatsapp),
       sanitize(data.localidad),
-      sanitize(data.categoria || ''),
       sanitize(data.vehiculoMarca),
       sanitize(data.vehiculoModelo),
       sanitize(data.patente || ''),
@@ -119,7 +118,6 @@ function formatSheet() {
     'DNI',
     'WhatsApp',
     'Localidad',
-    'Categoría',
     'Vehículo',
     'Modelo',
     'Patente',
@@ -146,8 +144,8 @@ function formatSheet() {
   sheet.setRowHeight(1, 32);
 
   // Anchos de columna razonables (ID, Fecha, Nombre, Apellido, DNI, WhatsApp,
-  // Localidad, Categoría, Vehículo, Modelo, Patente, Pago)
-  var widths = [70, 130, 110, 110, 90, 120, 120, 130, 100, 100, 90, 100];
+  // Localidad, Vehículo, Modelo, Patente, Pago)
+  var widths = [70, 130, 110, 110, 90, 120, 120, 100, 100, 90, 100];
   widths.forEach(function (w, i) {
     sheet.setColumnWidth(i + 1, w);
   });
