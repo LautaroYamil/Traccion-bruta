@@ -510,12 +510,14 @@ const isMock = !eventConfig.appsScript.endpointUrl;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
+    min-width: 0;
   }
 
   .field-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
+    min-width: 0;
   }
 
   .field-optional {
@@ -536,6 +538,8 @@ const isMock = !eventConfig.appsScript.endpointUrl;
   input[type="number"],
   select,
   textarea {
+    width: 100%;
+    min-width: 0;
     background: var(--color-mud-deep);
     border: 1px solid var(--color-border);
     color: var(--color-bone);

@@ -5,15 +5,36 @@
 <script>
   const hero = document.querySelector("[data-hero]");
   const cta = document.querySelector("[data-sticky-cta]");
+  const registration = document.querySelector("#inscripcion");
 
   if (hero && cta) {
-    const observer = new IntersectionObserver(
+    let pastHero = false;
+    let nearForm = false;
+
+    const updateVisibility = () => {
+      cta.classList.toggle("is-visible", pastHero && !nearForm);
+    };
+
+    new IntersectionObserver(
       ([entry]) => {
-        cta.classList.toggle("is-visible", !entry.isIntersecting);
+        pastHero = !entry.isIntersecting;
+        updateVisibility();
       },
       { rootMargin: "-10% 0px 0px 0px" }
-    );
-    observer.observe(hero);
+    ).observe(hero);
+
+    // El botón flotante deja de hacer falta apenas se llega al formulario
+    // real, y hay que ocultarlo de ahí en más — si no, se queda tapando
+    // contenido de las secciones que vienen después (FAQ).
+    if (registration) {
+      new IntersectionObserver(
+        ([entry]) => {
+          nearForm = entry.isIntersecting || entry.boundingClientRect.top < 0;
+          updateVisibility();
+        },
+        { threshold: 0 }
+      ).observe(registration);
+    }
   }
 </script>
 
