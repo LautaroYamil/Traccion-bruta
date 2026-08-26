@@ -96,7 +96,16 @@ const isMock = !eventConfig.appsScript.endpointUrl;
           </div>
           <div class="field">
             <label for="vehiculoModelo">Modelo</label>
-            <input type="text" id="vehiculoModelo" name="vehiculoModelo" required />
+            <select id="vehiculoModelo" name="vehiculoModelo" data-modelo-select hidden>
+              <option value="" selected disabled>Elegí un modelo</option>
+            </select>
+            <input
+              type="text"
+              id="vehiculoModeloOtro"
+              name="vehiculoModeloOtro"
+              placeholder="Modelo"
+              data-modelo-otro
+            />
             <p class="field-error" data-error-for="vehiculoModelo" aria-live="polite"></p>
           </div>
         </div>
@@ -160,6 +169,7 @@ const isMock = !eventConfig.appsScript.endpointUrl;
 <script is:inline define:vars={{
   endpointUrl: eventConfig.appsScript.endpointUrl,
   whatsappNumber: eventConfig.whatsapp.number,
+  vehicleModelsByBrand: eventConfig.form.vehicleModelsByBrand,
 }}>
   const form = document.querySelector("[data-form]");
   const result = document.querySelector("[data-result]");
@@ -207,7 +217,7 @@ const isMock = !eventConfig.appsScript.endpointUrl;
 
   function validateStep2() {
     let ok = true;
-    for (const name of ["vehiculoMarca", "vehiculoModelo"]) {
+    for (const name of ["vehiculoMarca"]) {
       const input = form.elements.namedItem(name);
       const value = input && "value" in input ? input.value.trim() : "";
       if (!value) {
@@ -225,6 +235,21 @@ const isMock = !eventConfig.appsScript.endpointUrl;
       ok = false;
     }
 
+    const modeloSelect = form.elements.namedItem("vehiculoModelo");
+    const modeloOtro = form.elements.namedItem("vehiculoModeloOtro");
+    const modeloValue =
+      modeloSelect && !modeloSelect.hidden
+        ? modeloSelect.value
+        : modeloOtro && !modeloOtro.hidden
+          ? modeloOtro.value.trim()
+          : "";
+    if (!modeloValue || modeloValue === "Otro") {
+      setError("vehiculoModelo", "Decinos el modelo.");
+      ok = false;
+    } else {
+      setError("vehiculoModelo", "");
+    }
+
     for (const name of ["consentimiento", "deslinde"]) {
       const checkbox = form.elements.namedItem(name);
       if (checkbox && !checkbox.checked) {
@@ -239,10 +264,38 @@ const isMock = !eventConfig.appsScript.endpointUrl;
 
   const marcaSelect = document.querySelector("[data-marca-select]");
   const marcaOtra = document.querySelector("[data-marca-otra]");
+  const modeloSelect = document.querySelector("[data-modelo-select]");
+  const modeloOtro = document.querySelector("[data-modelo-otro]");
+
+  function updateModeloField() {
+    const models = vehicleModelsByBrand[marcaSelect?.value];
+    if (models && models.length > 0) {
+      modeloSelect.innerHTML = "";
+      const placeholder = new Option("Elegí un modelo", "", true, true);
+      placeholder.disabled = true;
+      modeloSelect.add(placeholder);
+      models.forEach((model) => modeloSelect.add(new Option(model, model)));
+      modeloSelect.add(new Option("Otro", "Otro"));
+      modeloSelect.hidden = false;
+      modeloOtro.hidden = true;
+      modeloOtro.value = "";
+    } else {
+      modeloSelect.hidden = true;
+      modeloOtro.hidden = false;
+    }
+  }
+
   marcaSelect?.addEventListener("change", () => {
     const isOtra = marcaSelect.value === "Otra";
     marcaOtra.hidden = !isOtra;
     if (!isOtra) marcaOtra.value = "";
+    updateModeloField();
+  });
+
+  modeloSelect?.addEventListener("change", () => {
+    const isOtro = modeloSelect.value === "Otro";
+    modeloOtro.hidden = !isOtro;
+    if (!isOtro) modeloOtro.value = "";
   });
 
   nextBtn?.addEventListener("click", () => {
@@ -317,6 +370,10 @@ const isMock = !eventConfig.appsScript.endpointUrl;
       data.vehiculoMarca = data.vehiculoMarcaOtra;
     }
     delete data.vehiculoMarcaOtra;
+    if ((!data.vehiculoModelo || data.vehiculoModelo === "Otro") && data.vehiculoModeloOtro) {
+      data.vehiculoModelo = data.vehiculoModeloOtro;
+    }
+    delete data.vehiculoModeloOtro;
 
     submitting = true;
     submitBtn.disabled = true;
@@ -342,6 +399,8 @@ const isMock = !eventConfig.appsScript.endpointUrl;
         showSuccess(id, data, { mock: true });
       }
       form.reset();
+      marcaOtra.hidden = true;
+      updateModeloField();
       showStep(0);
     } catch (err) {
       showError();

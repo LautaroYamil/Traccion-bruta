@@ -137,6 +137,22 @@ export const eventConfig = {
       "Fiat",
       "Renault",
     ],
+    // Modelos comunes por marca — el formulario arma el desplegable de
+    // "Modelo" según la marca elegida, con "Otro" como salida de texto libre
+    // si el modelo no está en la lista. Si la marca no está acá (se eligió
+    // "Otra" en el campo anterior), el Modelo pasa directo a texto libre.
+    vehicleModelsByBrand: {
+      Toyota: ["Hilux", "SW4", "Land Cruiser", "RAV4", "Corolla Cross"],
+      Ford: ["Ranger", "Bronco", "EcoSport", "Territory", "F-100"],
+      Volkswagen: ["Amarok", "Taos", "T-Cross", "Tiguan Allspace"],
+      Chevrolet: ["S10", "Trailblazer", "Tracker", "Captiva"],
+      Nissan: ["Frontier", "X-Trail", "Kicks", "Terrano"],
+      Jeep: ["Renegade", "Compass", "Wrangler", "Commander"],
+      Mitsubishi: ["L200", "Outlander", "ASX", "Montero"],
+      RAM: ["1500", "2500", "700", "Rampage"],
+      Fiat: ["Toro", "Strada", "Pulse", "Fastback"],
+      Renault: ["Duster", "Oroch", "Alaskan"],
+    } as Record<string, string[]>,
     // Checkbox de deslinde de responsabilidad, separado del de datos personales.
     liabilityWaiver:
       "He leído y acepto las condiciones de participación y asumo los riesgos propios de la actividad off road. La organización Tracción Bruta no se responsabiliza por daños, pérdidas o perjuicios ocasionados a vehículos, personas o bienes durante el evento, en los términos establecidos en el reglamento del evento.",
