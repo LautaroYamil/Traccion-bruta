@@ -11,6 +11,7 @@ var ID_PREFIX = 'TB-';
 var REQUIRED_FIELDS = [
   'nombre',
   'apellido',
+  'dni',
   'whatsapp',
   'localidad',
   'vehiculoMarca',

@@ -70,7 +70,16 @@ const links = [
       document.body.style.right = "";
       // Al cerrar por click en un link navegamos nosotros mismos (ver abajo),
       // así que no pisamos ese salto restaurando el scroll viejo acá.
-      if (restoreScroll) window.scrollTo(0, scrollY);
+      // El doble rAF espera a que el navegador termine de recalcular el
+      // layout tras sacar el position:fixed — si restauramos el scroll en
+      // el mismo tick, algunos navegadores lo ignoran y quedás arriba de todo.
+      if (restoreScroll) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            window.scrollTo(0, scrollY);
+          });
+        });
+      }
     }
   };
 

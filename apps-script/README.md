@@ -51,7 +51,7 @@ Eso confirma que el `doGet` responde. Para probar el registro real (`doPost`), d
 ```bash
 curl -X POST "TU_URL_AQUI" \
   -H "Content-Type: text/plain;charset=utf-8" \
-  -d '{"nombre":"Juan","apellido":"Prueba","whatsapp":"+5493751000000","localidad":"Posadas","vehiculoMarca":"Toyota","vehiculoModelo":"Hilux"}'
+  -d '{"nombre":"Juan","apellido":"Prueba","dni":"12345678","whatsapp":"+5493751000000","localidad":"Posadas","vehiculoMarca":"Toyota","vehiculoModelo":"Hilux"}'
 ```
 
 Deberías obtener `{"ok":true,"id":"TB-001"}` y ver la fila nueva en la planilla. Si mandás el mismo comando de nuevo, tiene que aparecer `TB-002`, etc.

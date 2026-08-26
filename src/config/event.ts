@@ -120,10 +120,26 @@ export const eventConfig = {
   },
 
   form: {
-    // No pedimos DNI salvo que se confirme que el evento lo requiere.
-    // Cambiar a `true` y descomentar el campo en RegistrationForm.astro
-    // cuando esté confirmado.
-    collectDni: false,
+    // Dato real confirmado: el evento sí pide DNI.
+    collectDni: true,
+    // Marcas comunes para el desplegable de "Marca" — evita que cada uno
+    // escriba el nombre distinto (mayúsculas, espacios, etc.) en la planilla.
+    // Si no está la marca del vehículo, queda la opción "Otra" con texto libre.
+    vehicleBrands: [
+      "Toyota",
+      "Ford",
+      "Volkswagen",
+      "Chevrolet",
+      "Nissan",
+      "Jeep",
+      "Mitsubishi",
+      "RAM",
+      "Fiat",
+      "Renault",
+    ],
+    // Checkbox de deslinde de responsabilidad, separado del de datos personales.
+    liabilityWaiver:
+      "He leído y acepto las condiciones de participación y asumo los riesgos propios de la actividad off road. La organización Tracción Bruta no se responsabiliza por daños, pérdidas o perjuicios ocasionados a vehículos, personas o bienes durante el evento, en los términos establecidos en el reglamento del evento.",
   },
 
   // No se muestra en el sitio por ahora (Categories.astro no se renderiza).
@@ -201,26 +217,18 @@ export const eventConfig = {
   faq: [
     {
       question: "¿Quién puede participar?",
-      answer:
-        "Cualquier persona con un vehículo 4x4 o camioneta. [DETALLE DE REQUISITOS A CONFIRMAR]",
-      isPlaceholder: true,
-    },
-    {
-      question: "¿Necesito una 4x4 preparada?",
-      answer:
-        "No es excluyente: hay lugar tanto para vehículos de fábrica como preparados. [REGLAMENTO A CONFIRMAR]",
-      isPlaceholder: true,
+      answer: "Cualquier persona con su vehículo 4x4 o camioneta. Todos pueden participar.",
+      isPlaceholder: false,
     },
     {
       question: "¿Dónde se realiza?",
-      answer:
-        "En Comandante Andresito, Misiones. [DIRECCIÓN EXACTA Y CÓMO LLEGAR A CONFIRMAR]",
-      isPlaceholder: true,
+      answer: "En el Trompódromo, Comandante Andresito, Misiones.",
+      isPlaceholder: false,
     },
     {
       question: "¿Puedo ir como espectador?",
-      answer: "Sí. [DETALLE DE ACCESO Y HORARIOS PARA PÚBLICO A CONFIRMAR]",
-      isPlaceholder: true,
+      answer: "Sí, el evento está abierto a espectadores.",
+      isPlaceholder: false,
     },
     {
       question: "¿Cómo confirmo mi inscripción?",
@@ -230,8 +238,8 @@ export const eventConfig = {
     },
     {
       question: "¿Cómo se realiza el pago?",
-      answer: "[MÉTODO Y MOMENTO DE PAGO A CONFIRMAR]",
-      isPlaceholder: true,
+      answer: "Por transferencia o en efectivo.",
+      isPlaceholder: false,
     },
   ] satisfies FaqItem[],
 

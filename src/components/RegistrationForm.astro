@@ -77,7 +77,21 @@ const isMock = !eventConfig.appsScript.endpointUrl;
         <div class="field-row">
           <div class="field">
             <label for="vehiculoMarca">Marca</label>
-            <input type="text" id="vehiculoMarca" name="vehiculoMarca" required />
+            <select id="vehiculoMarca" name="vehiculoMarca" required data-marca-select>
+              <option value="" selected disabled>Elegí una marca</option>
+              {eventConfig.form.vehicleBrands.map((brand) => (
+                <option value={brand}>{brand}</option>
+              ))}
+              <option value="Otra">Otra</option>
+            </select>
+            <input
+              type="text"
+              id="vehiculoMarcaOtra"
+              name="vehiculoMarcaOtra"
+              placeholder="¿Cuál?"
+              data-marca-otra
+              hidden
+            />
             <p class="field-error" data-error-for="vehiculoMarca" aria-live="polite"></p>
           </div>
           <div class="field">
@@ -98,6 +112,14 @@ const isMock = !eventConfig.appsScript.endpointUrl;
             Acepto que mis datos se usen para gestionar mi inscripción a {eventConfig.brand.name}.
           </label>
           <p class="field-error" data-error-for="consentimiento" aria-live="polite"></p>
+        </div>
+
+        <div class="field field-checkbox">
+          <input type="checkbox" id="deslinde" name="deslinde" required />
+          <label for="deslinde">
+            {eventConfig.form.liabilityWaiver}
+          </label>
+          <p class="field-error" data-error-for="deslinde" aria-live="polite"></p>
         </div>
 
         <div class="form-step-actions">
@@ -195,15 +217,33 @@ const isMock = !eventConfig.appsScript.endpointUrl;
         setError(name, "");
       }
     }
-    const consent = form.elements.namedItem("consentimiento");
-    if (consent && !consent.checked) {
-      setError("consentimiento", "Necesitamos tu aceptación para continuar.");
+
+    const marcaSelect = form.elements.namedItem("vehiculoMarca");
+    const marcaOtra = form.elements.namedItem("vehiculoMarcaOtra");
+    if (marcaSelect && marcaSelect.value === "Otra" && marcaOtra && !marcaOtra.value.trim()) {
+      setError("vehiculoMarca", "Decinos cuál es la marca.");
       ok = false;
-    } else {
-      setError("consentimiento", "");
+    }
+
+    for (const name of ["consentimiento", "deslinde"]) {
+      const checkbox = form.elements.namedItem(name);
+      if (checkbox && !checkbox.checked) {
+        setError(name, "Necesitamos tu aceptación para continuar.");
+        ok = false;
+      } else {
+        setError(name, "");
+      }
     }
     return ok;
   }
+
+  const marcaSelect = document.querySelector("[data-marca-select]");
+  const marcaOtra = document.querySelector("[data-marca-otra]");
+  marcaSelect?.addEventListener("change", () => {
+    const isOtra = marcaSelect.value === "Otra";
+    marcaOtra.hidden = !isOtra;
+    if (!isOtra) marcaOtra.value = "";
+  });
 
   nextBtn?.addEventListener("click", () => {
     if (validateStep1()) showStep(1);
@@ -273,6 +313,10 @@ const isMock = !eventConfig.appsScript.endpointUrl;
     if (honeypot && honeypot.value.trim() !== "") return;
 
     const data = Object.fromEntries(new FormData(form).entries());
+    if (data.vehiculoMarca === "Otra" && data.vehiculoMarcaOtra) {
+      data.vehiculoMarca = data.vehiculoMarcaOtra;
+    }
+    delete data.vehiculoMarcaOtra;
 
     submitting = true;
     submitBtn.disabled = true;

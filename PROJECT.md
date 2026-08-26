@@ -51,7 +51,7 @@ Todavía no están confirmados: sponsors (por ahora no se agregan — el organiz
 
 Flujo: **Web → Formulario → Google Sheets (vía Apps Script) → WhatsApp.**
 
-1. El usuario completa el formulario en la página, en dos pasos (datos personales / vehículo): nombre, apellido, WhatsApp, localidad, marca, modelo, patente (opcional). El DNI existe como campo preparado pero **no se pide** salvo que se confirme que el evento lo requiere (`eventConfig.form.collectDni`, hoy en `false`).
+1. El usuario completa el formulario en la página, en dos pasos (datos personales / vehículo): nombre, apellido, DNI, WhatsApp, localidad, marca (desplegable con marcas comunes + "Otra"), modelo, patente (opcional). También tilda dos checkboxes obligatorios: consentimiento de datos y un deslinde de responsabilidad (`eventConfig.form.liabilityWaiver`) sobre riesgos propios de la actividad off road.
 2. El formulario incluye un honeypot anti-spam y validación en el cliente (por paso, con mensajes inline).
 3. Al enviar, el frontend hace `POST` al Web App de Apps Script.
 4. Apps Script valida y sanea los datos server-side, genera un ID incremental (`TB-001`, `TB-002`, ...), agrega la fila a la planilla con pago `Pendiente`, y devuelve `{ ok: true, id }`.
@@ -85,12 +85,12 @@ Ver [DESIGN.md](DESIGN.md) para la dirección visual, paleta, tipografías y com
 
 ## Contenido demo (Fase 2)
 
-Todavía no hay sponsors, categorías ni cronograma confirmados. `src/config/event.ts` incluye contenido de ejemplo para esas secciones (no renderizadas por ahora), cada uno marcado con una bandera `isDemo` (o `isPlaceholder` en el caso del FAQ):
+Todavía no hay sponsors, categorías ni cronograma confirmados. `src/config/event.ts` incluye contenido de ejemplo para esas secciones (no renderizadas por ahora), cada uno marcado con una bandera `isDemo`:
 
 - **Sponsor principal demo:** Norte 4x4. Sponsors/colaboradores secundarios también ficticios — sección no renderizada por ahora.
 - **Categorías demo:** 4x4 Estándar, 4x4 Preparada, Camionetas, Exhibición — sección no renderizada por ahora.
 - **Cronograma demo:** horarios de ejemplo para los tres días — sección no renderizada por ahora.
-- **FAQ:** preguntas reales del brief, pero varias respuestas todavía son placeholders (`[A CONFIRMAR]`) marcados en el sitio.
+- **FAQ:** ya no tiene contenido demo — las 5 preguntas y respuestas son reales y están confirmadas por el organizador.
 
 Nada de esto está hardcodeado en los componentes — reemplazar estos valores en `event.ts` alcanza para actualizar todo el sitio.
 
@@ -111,4 +111,4 @@ Ver DESIGN.md y la propuesta de Fase 1 entregada en conversación — sección "
 
 **Fase 2 (primera implementación visual) completa** — sitio construido en Astro con las 12 secciones del brief, mobile-first, responsive (375/390/430/desktop verificado), sin overflow horizontal, sin violaciones de accesibilidad automatizadas (axe-core: 0 en home desktop, home mobile y 404), formulario de inscripción funcional en modo demo, build y typecheck (`astro check`) sin errores.
 
-Pendiente para la siguiente fase: categorías, cronograma y sponsors reales (secciones ya construidas, listas para reactivar), reglamento, dominio definitivo, la versión limpia de `Code.gs` (sacar el modo debug) redesplegada, y la página de política de privacidad si se termina recolectando DNI u otro dato sensible.
+Pendiente para la siguiente fase: categorías, cronograma y sponsors reales (secciones ya construidas, listas para reactivar), reglamento (referenciado por el checkbox de deslinde de responsabilidad), dominio definitivo, la versión limpia de `Code.gs` (sacar el modo debug) redesplegada, y la página de política de privacidad ya que el formulario recolecta DNI.
