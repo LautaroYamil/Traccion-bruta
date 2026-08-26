@@ -257,6 +257,12 @@ export const eventConfig = {
       answer: "Por transferencia o en efectivo.",
       isPlaceholder: false,
     },
+    {
+      question: "¿Qué pasa si mi vehículo u otra persona sufre un daño durante el evento?",
+      answer:
+        "Participás asumiendo los riesgos propios de la actividad off road. La organización Tracción Bruta no se responsabiliza por daños, pérdidas o perjuicios ocasionados a vehículos, personas o bienes durante el evento, en los términos establecidos en el reglamento del evento.",
+      isPlaceholder: false,
+    },
   ] satisfies FaqItem[],
 
   seo: {

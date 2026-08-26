@@ -43,6 +43,11 @@ const year = new Date().getFullYear();
 
   <div class="container footer-bottom">
     <p>© {year} {eventConfig.brand.name}. Todos los derechos reservados.</p>
+    <p class="footer-legal">
+      La participación implica asumir los riesgos propios de la actividad off road. {eventConfig.brand.name} no se
+      responsabiliza por daños, pérdidas o perjuicios a vehículos, personas o bienes durante el evento, en los
+      términos del reglamento del evento.
+    </p>
   </div>
 </footer>
 
@@ -111,6 +116,14 @@ const year = new Date().getFullYear();
     border-top: 1px solid var(--color-border);
     font-size: var(--fs-small);
     color: var(--color-steel-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-legal {
+    max-width: 42rem;
+    line-height: 1.5;
   }
 
   @media (min-width: 48rem) {
