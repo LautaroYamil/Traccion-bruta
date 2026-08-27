@@ -2,6 +2,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "traccion-bruta",
   "compatibility_date": "2026-08-25",
+  "routes": [
+    { "pattern": "traccionbruta.com.ar", "custom_domain": true },
+    { "pattern": "www.traccionbruta.com.ar", "custom_domain": true }
+  ],
   // Sitio 100% estático (astro build -> dist/), sin Worker script.
   // Sin este archivo, el build automático de Cloudflare puede asumir un
   // adaptador SSR para Astro y romper las imágenes optimizadas (que quedan

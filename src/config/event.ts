@@ -269,9 +269,7 @@ export const eventConfig = {
     title: "Tracción Bruta — Encuentro Off-Road en Comandante Andresito, Misiones",
     description:
       "Tracción Bruta: encuentro off-road de camionetas y 4x4 en Comandante Andresito, Misiones. 6, 7 y 8 de noviembre de 2026. Barro, tierra y aventura.",
-    // Dominio todavía no definido — placeholder claramente identificado.
-    // Reemplazar junto con astro.config.mjs → `site` cuando se defina el dominio final.
-    siteUrl: "https://traccionbruta.example",
+    siteUrl: "https://traccionbruta.com.ar",
     ogImage: "/og-image.jpg",
   },
 };
